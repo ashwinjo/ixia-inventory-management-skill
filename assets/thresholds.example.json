@@ -1,0 +1,36 @@
+{
+  "_comment": "Drop this file next to the MCP's config.json as thresholds.json to override defaults. Only include keys you want to change; the rest fall back to references/thresholds.md defaults.",
+
+  "cpu": {
+    "green_max": 70,
+    "yellow_max": 85
+  },
+
+  "memory_free_pct": {
+    "green_min": 20,
+    "yellow_min": 10
+  },
+
+  "license_expiry_days": {
+    "green_min": 90,
+    "yellow_min": 30
+  },
+
+  "ixos_version": {
+    "current_min": "9.30",
+    "supported_min": "9.20",
+    "eol_max": "9.19"
+  },
+
+  "sensor_ok_states": ["OK", "Normal", "Nominal"],
+
+  "reachability": {
+    "retry_count": 1,
+    "retry_delay_sec": 5
+  },
+
+  "concurrency": {
+    "batch_size": 10,
+    "inter_batch_pause_sec": 0.2
+  }
+}
