@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Port Reservation
 
 **When to run:** "Reserve ports", "take ownership of ports", "I need N ports for my test", "lock down ports on chassis X".

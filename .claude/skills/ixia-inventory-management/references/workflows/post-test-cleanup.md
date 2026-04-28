@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Post-Test Cleanup
 
 **When to run:** "Clean up after my test", "release everything on chassis X", "I'm done testing", "post-test cleanup".

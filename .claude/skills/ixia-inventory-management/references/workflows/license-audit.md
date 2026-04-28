@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: License Audit
 
 **When to run:** compliance reviews, renewal planning, "what's expiring?", EOL coordination with procurement, before major test engagements.

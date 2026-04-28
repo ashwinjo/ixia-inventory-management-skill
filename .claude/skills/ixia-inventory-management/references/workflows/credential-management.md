@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Credential Management
 
 **When to run:** "Add chassis to fleet", "onboard new chassis", "remove chassis", "check credentials", "credential audit", "are all credentials valid", "refresh credentials".

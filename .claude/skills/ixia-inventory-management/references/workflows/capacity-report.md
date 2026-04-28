@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Capacity & Utilization Report
 
 **When to run:** planning new tests, "do we have X ports free?", quarterly capacity review, "where's headroom to run more load?"

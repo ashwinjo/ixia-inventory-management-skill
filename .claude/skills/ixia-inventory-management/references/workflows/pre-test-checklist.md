@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Pre-Test Checklist
 
 **When to run:** "Prep chassis for test", "is chassis ready?", "pre-test check", "can I use chassis X for my BGP test?", "check if chassis is available".

@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Topology Discovery
 
 **When to run:** "What's connected to chassis X?", "which DUT ports map to chassis ports?", "show me the lab wiring", "LLDP topology", "physical connectivity map".

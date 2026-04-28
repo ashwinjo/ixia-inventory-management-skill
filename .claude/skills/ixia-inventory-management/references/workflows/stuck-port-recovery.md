@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Stuck Port Recovery
 
 **When to run:** "Port X/Y is stuck", "port in error state", "reboot port", "port not coming up after test".

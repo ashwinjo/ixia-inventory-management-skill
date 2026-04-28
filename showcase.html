@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ixia Fleet Intelligence — Claude Code</title>
+<style>
+  :root {
+    --red: #cc0000;
+    --black: #080808;
+    --card: #111;
+    --card2: #161616;
+    --white: #efefef;
+    --dim: #666;
+    --border: rgba(204,0,0,0.2);
+    --mono: 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: var(--white); font-family: var(--sans); line-height: 1.6; }
+
+  /* layout */
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* hero */
+  .hero { padding: 5rem 1.5rem 3.5rem; max-width: 960px; margin: 0 auto; }
+  .eyebrow { font-family: var(--mono); font-size: 0.7rem; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 1.25rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.25rem; }
+  h1 em { color: var(--red); font-style: normal; }
+  .sub { font-size: 1rem; color: var(--dim); max-width: 560px; margin-bottom: 2rem; line-height: 1.8; }
+  .pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .pill { font-family: var(--mono); font-size: 0.68rem; padding: 0.25rem 0.65rem; border: 1px solid var(--border); border-radius: 2px; color: var(--red); }
+
+  /* divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* section */
+  section { padding: 3.5rem 1.5rem; max-width: 960px; margin: 0 auto; }
+  .label { font-family: var(--mono); font-size: 0.67rem; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+  .desc { color: var(--dim); font-size: 0.88rem; margin-bottom: 2rem; max-width: 540px; line-height: 1.7; }
+
+  /* terminals */
+  .terminals { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 1.25rem; }
+  .term { background: var(--card); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+  .term-bar { background: var(--card2); padding: 0.55rem 1rem; display: flex; align-items: center; gap: 0.4rem; border-bottom: 1px solid var(--border); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot.r { background: var(--red); }
+  .dot.y { background: #444; }
+  .dot.g { background: #2a2a2a; }
+  .term-title { font-family: var(--mono); font-size: 0.68rem; color: var(--dim); margin-left: 0.4rem; }
+  .term-body { padding: 1.1rem 1.4rem; font-family: var(--mono); font-size: 0.76rem; line-height: 1.85; }
+  .p { color: var(--red); }
+  .c { color: var(--white); }
+  .x { color: #444; }
+  .h { color: #555; }
+  .ok { color: #22bb44; }
+  .warn { color: #ffaa00; }
+  .err { color: #ff2222; }
+  .w { color: #bbb; }
+
+  /* stats row */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 2.5rem; }
+  .stat { background: var(--card); padding: 1.5rem 1rem; text-align: center; }
+  .stat-n { font-family: var(--mono); font-size: 2rem; font-weight: 700; color: var(--red); display: block; line-height: 1; }
+  .stat-l { font-size: 0.72rem; color: var(--dim); margin-top: 0.35rem; }
+
+  /* capability table */
+  .cap { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .cap th { font-family: var(--mono); font-size: 0.65rem; color: var(--red); letter-spacing: 0.1em; text-transform: uppercase; padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+  .cap td { padding: 0.75rem 1rem; border-bottom: 1px solid #161616; vertical-align: top; color: var(--dim); }
+  .cap tr:last-child td { border-bottom: none; }
+  .cap tr:hover td { background: var(--card2); }
+  .cap td:first-child { color: var(--white); font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+  .badge-r { font-size: 0.62rem; font-family: var(--mono); padding: 0.15rem 0.4rem; border-radius: 2px; background: #1a0000; border: 1px solid #440000; color: #cc5555; }
+  .badge-g { font-size: 0.62rem; font-family: var(--mono); padding: 0.15rem 0.4rem; border-radius: 2px; background: #001a00; border: 1px solid #004400; color: #44aa44; }
+  .badge-b { font-size: 0.62rem; font-family: var(--mono); padding: 0.15rem 0.4rem; border-radius: 2px; background: #00001a; border: 1px solid #000044; color: #5588cc; }
+
+  /* path table */
+  .paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 2rem; }
+  .path { background: var(--card); padding: 1.25rem; }
+  .path-n { font-family: var(--mono); font-size: 0.72rem; color: var(--red); margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+  .path-d { font-size: 0.8rem; color: var(--dim); line-height: 1.6; }
+  .path-when { font-size: 0.72rem; color: #444; margin-top: 0.5rem; font-family: var(--mono); }
+
+  /* learn box */
+  .learn { background: var(--card); border: 1px solid var(--border); border-radius: 3px; padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .learn-title { font-family: var(--mono); font-size: 0.78rem; color: var(--red); margin-bottom: 0.5rem; }
+  .learn-desc { font-size: 0.82rem; color: var(--dim); line-height: 1.65; }
+  .learn-steps { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.75rem; }
+  .learn-steps li { font-family: var(--mono); font-size: 0.72rem; color: #555; padding-left: 1rem; position: relative; }
+  .learn-steps li::before { content: '→'; position: absolute; left: 0; color: var(--red); }
+
+  /* compare */
+  .cmp { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .cmp th { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.65rem 1rem; text-align: left; border-bottom: 2px solid var(--border); }
+  .cmp th:first-child { color: var(--dim); }
+  .cmp th:nth-child(2) { color: #3a3a3a; }
+  .cmp th:nth-child(3) { color: var(--red); }
+  .cmp td { padding: 0.75rem 1rem; border-bottom: 1px solid #161616; vertical-align: top; line-height: 1.5; }
+  .cmp tr:last-child td { border-bottom: none; }
+  .cmp td:first-child { color: var(--white); font-weight: 500; }
+  .cmp td:nth-child(2) { color: #3a3a3a; }
+  .cmp td:nth-child(3) { color: #ccc; }
+
+  /* metrics */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 3px; padding: 1.25rem 1.25rem 1.25rem 1.5rem; position: relative; overflow: hidden; }
+  .metric::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 100%; background: var(--red); }
+  .mbefore { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; color: #333; text-decoration: line-through; text-decoration-color: var(--red); }
+  .mafter { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; color: var(--red); }
+  .mlabel { font-size: 0.75rem; color: var(--dim); margin-top: 0.4rem; line-height: 1.4; }
+
+  /* footer */
+  footer { border-top: 1px solid var(--border); padding: 1.5rem; text-align: center; font-family: var(--mono); font-size: 0.68rem; color: #333; }
+  footer em { color: #550000; font-style: normal; }
+
+  @media (max-width: 700px) {
+    .terminals { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .paths { grid-template-columns: 1fr; }
+    .learn { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">// Claude Code Skill · ixia-inventory-management</div>
+  <h1>Ixia Fleet Intelligence<br>for <em>Claude Code</em></h1>
+  <p class="sub">One natural-language sentence → senior-engineer answer. Fleet health, port capacity, license compliance, and incident diagnosis — from the same interface that writes your code.</p>
+  <div class="pills">
+    <span class="pill">1 Skill</span>
+    <span class="pill">7 Agents</span>
+    <span class="pill">4 Commands</span>
+    <span class="pill">4 MCP Servers</span>
+    <span class="pill">16 API Tools</span>
+    <span class="pill">3 Access Paths</span>
+    <span class="pill">Self-learning</span>
+  </div>
+</div>
+
+<hr>
+
+<!-- TERMINALS -->
+<section>
+  <div class="label">// Live examples</div>
+  <h2>Ask in plain English. Get table output.</h2>
+  <p class="desc">No CLI flags, no dashboard navigation, no runbook lookup.</p>
+
+  <div class="terminals">
+
+    <div class="term">
+      <div class="term-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="term-title">Fleet Health Check</span></div>
+      <div class="term-body">
+        <div><span class="p">you › </span><span class="c">Fleet health check</span></div>
+        <div class="x">──────────────────────────────────</div>
+        <div class="h">Fleet — 2026-04-27 · 14 chassis</div>
+        <div>🟢 11 &nbsp;🟡 2 &nbsp;🔴 1</div>
+        <br>
+        <div class="h">ANOMALIES</div>
+        <div class="x">IP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Serial &nbsp;&nbsp; Issue &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Band</div>
+        <div class="warn">10.36.237.45 &nbsp; XGS-0041 &nbsp;CPU 78% &nbsp;&nbsp;&nbsp; 🟡 yellow</div>
+        <div class="warn">10.36.237.52 &nbsp; XGS-0017 &nbsp;IxOS 9.10 &nbsp; 🟡 EOL warn</div>
+        <div class="err">10.36.237.61 &nbsp; — &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Unreachable &nbsp;🔴 red</div>
+        <br>
+        <div class="x">Drill into 10.36.237.61?</div>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="term-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="term-title">Port Capacity</span></div>
+      <div class="term-body">
+        <div><span class="p">you › </span><span class="c">Do I have 24 free 100G ports?</span></div>
+        <div class="x">──────────────────────────────────</div>
+        <div class="ok">YES — 31 available across 4 chassis</div>
+        <br>
+        <div class="x">Chassis &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Card &nbsp; Ports &nbsp; Speed</div>
+        <div class="w">10.36.237.45 &nbsp;&nbsp; 1 &nbsp;&nbsp;&nbsp;&nbsp; 1–8 &nbsp;&nbsp; 100G</div>
+        <div class="w">10.36.237.45 &nbsp;&nbsp; 2 &nbsp;&nbsp;&nbsp;&nbsp; 1–4 &nbsp;&nbsp; 100G</div>
+        <div class="w">10.36.237.52 &nbsp;&nbsp; 1 &nbsp;&nbsp;&nbsp;&nbsp; 1–8 &nbsp;&nbsp; 100G</div>
+        <div class="w">10.36.237.73 &nbsp;&nbsp; 3 &nbsp;&nbsp;&nbsp;&nbsp; 1–11 &nbsp; 100G</div>
+        <br>
+        <div class="x">31 available · need 24 · headroom 7</div>
+        <div class="x">Reserve 24? → @port-ops-agent</div>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="term-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="term-title">License Audit</span></div>
+      <div class="term-body">
+        <div><span class="p">you › </span><span class="c">Licenses expiring in 90 days?</span></div>
+        <div class="x">──────────────────────────────────</div>
+        <div class="h">License Audit · 14 chassis</div>
+        <div>🔴 2 critical &nbsp;🟡 3 expiring &nbsp;🟢 9 ok</div>
+        <br>
+        <div class="err">REQUIRES ACTION (≤30 days)</div>
+        <div class="x">IP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Expiry &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Days</div>
+        <div class="err">10.36.237.45 &nbsp; 2026-05-05 &nbsp;&nbsp; 8d</div>
+        <div class="err">10.36.237.61 &nbsp; EXPIRED &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; -3d</div>
+        <br>
+        <div class="warn">WATCH (🟡 yellow)</div>
+        <div class="warn">10.36.237.73 · .80 · .82</div>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="term-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="term-title">Incident Diagnosis</span></div>
+      <div class="term-body">
+        <div><span class="p">you › </span><span class="c">Troubleshoot 10.36.237.45 — tests failing</span></div>
+        <div class="x">──────────────────────────────────</div>
+        <div class="h">ROOT CAUSE (ranked)</div>
+        <div class="err">🔴 License expires in 8 days</div>
+        <div class="x">&nbsp;&nbsp;&nbsp;IXN-100G-PROTO exp 2026-05-05</div>
+        <div class="err">🔴 Port 2/3 stuck — error state</div>
+        <div class="x">&nbsp;&nbsp;&nbsp;owner=jsmith · state=error</div>
+        <div class="warn">🟡 CPU 78% — yellow band</div>
+        <div class="x">&nbsp;&nbsp;&nbsp;threshold 70%, current 78.2%</div>
+        <br>
+        <div class="h">ACTIONS</div>
+        <div class="w">1. Initiate license renewal</div>
+        <div class="w">2. @port-ops-agent reboot 2/3</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr>
+
+<!-- STATS + CAPABILITIES -->
+<section>
+  <div class="label">// System surface</div>
+  <h2>What's included</h2>
+  <p class="desc">One skill file loads the full domain. Agents handle heavy lifts without polluting the main context.</p>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-n">11</span><div class="stat-l">Named workflows</div></div>
+    <div class="stat"><span class="stat-n">16</span><div class="stat-l">MCP API tools</div></div>
+    <div class="stat"><span class="stat-n">7</span><div class="stat-l">Specialized agents</div></div>
+    <div class="stat"><span class="stat-n">4</span><div class="stat-l">Slash commands</div></div>
+    <div class="stat"><span class="stat-n">3</span><div class="stat-l">Access paths</div></div>
+  </div>
+
+  <table class="cap">
+    <thead>
+      <tr><th>Capability</th><th>Access path</th><th>Agents</th><th>Safety</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Fleet health check</td><td>MCP <span class="badge-g">READ</span></td><td>fleet-health-scanner</td><td>Read-only</td></tr>
+      <tr><td>Port capacity &amp; allocation</td><td>MCP <span class="badge-g">READ</span></td><td>capacity-planner</td><td>Read-only</td></tr>
+      <tr><td>License compliance audit</td><td>MCP <span class="badge-g">READ</span></td><td>license-auditor</td><td>Read-only</td></tr>
+      <tr><td>Incident diagnosis</td><td>MCP <span class="badge-g">READ</span></td><td>chassis-troubleshooter</td><td>Read-only</td></tr>
+      <tr><td>Physical topology (LLDP)</td><td>MCP <span class="badge-g">READ</span></td><td>topology-mapper</td><td>Read-only</td></tr>
+      <tr><td>Port reservation / release</td><td>MCP <span class="badge-r">WRITE</span></td><td>port-ops-agent</td><td>Confirm required</td></tr>
+      <tr><td>Stuck port reboot</td><td>MCP <span class="badge-r">WRITE</span></td><td>port-ops-agent</td><td>Hook-gated + confirm</td></tr>
+      <tr><td>Credential audit</td><td>MCP <span class="badge-g">READ</span></td><td>credential-auditor</td><td>Read-only</td></tr>
+      <tr><td>IxOS REST (direct)</td><td>Python script <span class="badge-b">REST</span></td><td>—</td><td>Confirm before writes</td></tr>
+      <tr><td>IxOS CLI via SSH</td><td>Paramiko <span class="badge-b">SSH</span></td><td>—</td><td>Confirm before writes</td></tr>
+      <tr><td>License expiry email + ticket</td><td>Gmail · Linear MCPs</td><td>—</td><td>/expiring_license_windows</td></tr>
+      <tr><td>Sensor compliance tickets</td><td>Linear MCP</td><td>—</td><td>/sensor_compliance</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<hr>
+
+<!-- ACCESS PATHS -->
+<section>
+  <div class="label">// Escalation model</div>
+  <h2>Three access paths — used in order</h2>
+  <p class="desc">Always start with MCP. Escalate only when the upper path fails or lacks the needed endpoint.</p>
+
+  <div class="paths">
+    <div class="path">
+      <div class="path-n">① MCP (default)</div>
+      <div class="path-d">ixia-inventory-management-mcp Docker server. 16 tools covering all read and write operations for fleet operations.</div>
+      <div class="path-when">Preferred for all fleet ops, workflows, and named agents.</div>
+    </div>
+    <div class="path">
+      <div class="path-n">② IxOS REST</div>
+      <div class="path-d">Direct REST via ixos_api_caller.py. Session auth, x-api-key header, 202 async polling. For endpoints not exposed by MCP (e.g. rgroups).</div>
+      <div class="path-when">Escalate when MCP unavailable or returns persistent NA.</div>
+    </div>
+    <div class="path">
+      <div class="path-n">③ SSH / IxOS CLI</div>
+      <div class="path-d">Paramiko via ixos_ssh_command_runner.py. exec_command or invoke_shell with chassis prompt drain. For CLI-only data.</div>
+      <div class="path-when">Escalate when REST unavailable or task is CLI-only.</div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- SELF-LEARNING -->
+<section>
+  <div class="label">// Self-improving</div>
+  <h2>Skill gets better over time</h2>
+  <p class="desc">Every session is an opportunity to capture gaps. fixes.md accumulates institutional corrections that apply on every invocation.</p>
+
+  <div class="learn">
+    <div>
+      <div class="learn-title">The learning loop</div>
+      <div class="learn-desc">On every invocation, the skill reads fixes.md and applies all ACTIVE entries before any tool call or workflow step. Gaps found during execution are written back immediately — no session loss.</div>
+      <ul class="learn-steps">
+        <li>Invoke skill → Read fixes.md → apply ACTIVE fixes</li>
+        <li>Execute workflow</li>
+        <li>Gap found? → append FIX-NNN (ACTIVE)</li>
+        <li>Structural? → patch SKILL.md → mark PROPAGATED</li>
+        <li>Global behavior? → patch ~/.claude/rules/*.md</li>
+      </ul>
+    </div>
+    <div>
+      <div class="learn-title">Fix entry format</div>
+      <div class="learn-desc">Each fix has a sequential ID, date, and status. ACTIVE entries run every invocation. PROPAGATED entries are baked permanently into SKILL.md and kept only for audit trail. RETIRED entries are no longer relevant.</div>
+      <ul class="learn-steps">
+        <li>ACTIVE — applied at runtime on every run</li>
+        <li>PROPAGATED — baked into SKILL.md permanently</li>
+        <li>RETIRED — obsolete, kept for history only</li>
+        <li>10+ ACTIVE entries → surface maintenance warning</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- VALUE -->
+<section>
+  <div class="label">// Business case</div>
+  <h2>Traditional automation vs this system</h2>
+  <p class="desc">Scripts answer questions you anticipated. This system answers any question an engineer can phrase.</p>
+
+  <table class="cmp">
+    <thead>
+      <tr><th>Scenario</th><th>Traditional</th><th>MCP + Skill</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Morning fleet check</td><td>Grafana → SSH → Slack · 10–20 min</td><td>One sentence · ~30 sec</td></tr>
+      <tr><td>Port availability for new test</td><td>Stale spreadsheet → script → grep · 15–30 min</td><td>One question · seconds</td></tr>
+      <tr><td>Quarterly license audit</td><td>Hand-maintained tracker → reconcile → email · Hours</td><td>Seconds. Run weekly at zero cost.</td></tr>
+      <tr><td>2 AM incident on unknown chassis</td><td>Three tools + senior engineer on call · 20–45 min</td><td>&lt;1 min. Junior gets senior judgment.</td></tr>
+      <tr><td>New engineer onboarding</td><td>Weeks of runbook shadowing</td><td>Day-1 productive</td></tr>
+      <tr><td>New ad-hoc question</td><td>Write a new script · hours to days</td><td>Ask it · seconds</td></tr>
+    </tbody>
+  </table>
+
+  <div class="metrics">
+    <div class="metric"><div class="mbefore">20 min</div><div class="mafter">30 sec</div><div class="mlabel">Morning fleet health check</div></div>
+    <div class="metric"><div class="mbefore">Hours</div><div class="mafter">Seconds</div><div class="mlabel">Quarterly license audit</div></div>
+    <div class="metric"><div class="mbefore">45 min</div><div class="mafter">&lt;1 min</div><div class="mlabel">Incident time-to-diagnosis</div></div>
+    <div class="metric"><div class="mbefore">Weeks</div><div class="mafter">Day 1</div><div class="mlabel">New engineer time-to-productive</div></div>
+    <div class="metric"><div class="mbefore">N scripts</div><div class="mafter">1 skill</div><div class="mlabel">Maintenance surface</div></div>
+  </div>
+</section>
+
+<hr>
+
+<footer>
+  <em>ixia-inventory-management</em> · Claude Code Skill · Read-only by default · Write ops hook-gated · Self-learning via fixes.md
+</footer>
+
+</body>
+</html>

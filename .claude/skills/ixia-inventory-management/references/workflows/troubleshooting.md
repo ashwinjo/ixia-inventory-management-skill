@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Incident Troubleshooting
 
 **When to run:** "chassis X is slow / flaky / broken / down", post-page triage, 2AM outage, engineer reports a specific chassis is misbehaving.

@@ -1,3 +1,5 @@
+> **Self-learning:** Before executing, use the Read tool on `{skill_base_dir}/fixes.md` and apply all ACTIVE entries. The skill base dir appears in the invocation header.
+
 # Workflow: Fleet Health Check
 
 **When to run:** daily standup, start-of-shift, "is everything OK?", pre-maintenance go/no-go, post-upgrade verification.
