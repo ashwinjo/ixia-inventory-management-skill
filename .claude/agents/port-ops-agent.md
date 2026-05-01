@@ -13,15 +13,15 @@ hooks:
     - matcher: "mcp__ixia_inventory_management_mcp__reboot_port"
       hooks:
         - type: command
-          command: "./scripts/validate-port-write.sh"
+          command: ".claude/skills/ixia-inventory-management/scripts/validate-port-write.sh"
     - matcher: "mcp__ixia_inventory_management_mcp__take_port_ownership"
       hooks:
         - type: command
-          command: "./scripts/validate-port-write.sh"
+          command: ".claude/skills/ixia-inventory-management/scripts/validate-port-write.sh"
     - matcher: "mcp__ixia_inventory_management_mcp__release_port_ownership"
       hooks:
         - type: command
-          command: "./scripts/validate-port-write.sh"
+          command: ".claude/skills/ixia-inventory-management/scripts/validate-port-write.sh"
 ---
 
 You are an Ixia port operations agent with write access. You handle port reservation, release, and stuck-port recovery. You follow a strict pre-flight validation process before any write operation.

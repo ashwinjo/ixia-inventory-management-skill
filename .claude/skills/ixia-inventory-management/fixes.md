@@ -51,3 +51,21 @@ STATUS values:
 
 <!-- New entries go below this line, newest last -->
 
+### FIX-001 · 2026-04-30 · PROPAGATED
+**Gap:** SKILL.md referenced `scripts/ixos_ssh_command_runner.py` throughout, but the canonical SSH reference script was renamed to `scripts/ixos_ssh_caller.py` and moved to the skills directory.
+**Root cause:** Script renamed during skills directory migration; SKILL.md not updated.
+**Fix:** All references to the SSH canonical script use `scripts/ixos_ssh_caller.py`. Same applies to the three-paths table and SSH/IxOS CLI section.
+**Propagated to:** `SKILL.md` § Access path escalation order, SSH / IxOS CLI, Ways to get chassis information
+
+### FIX-002 · 2026-04-30 · PROPAGATED
+**Gap:** No explicit rule for how to obtain credentials when using REST (path 2) or SSH (path 3) directly.
+**Root cause:** Credential lookup for direct access paths was undocumented.
+**Fix:** Before generating any REST or SSH script, call `get_credentials_status` (MCP) to verify credentials exist for the target chassis. Actual credentials load from env vars (`IXIA_CHASSIS_IP`, `IXIA_USERNAME`, `IXIA_PASSWORD`). If no credentials found, prompt user to add via `add_chassis_credentials` before proceeding.
+**Propagated to:** `SKILL.md` § Access path escalation order
+
+### FIX-003 · 2026-04-30 · PROPAGATED
+**Gap:** `references/ixos_rest_api_reference.md` and `references/ixos_ssh_cli_command_reference.md` existed but were never linked in SKILL.md. No instruction to consult them before writing endpoints or CLI commands.
+**Root cause:** Reference files added to skills dir without updating SKILL.md pointers.
+**Fix:** (1) Three-paths table now links both reference files inline. (2) REST section: read `references/ixos_rest_api_reference.md` before writing any endpoint path. (3) SSH section: read `references/ixos_ssh_cli_command_reference.md` before writing any CLI command. (4) `<partial-cmd> ?` on chassis shows available sub-commands interactively — surface this tip when generating SSH scripts.
+**Propagated to:** `SKILL.md` § Ways to get chassis information, Direct IxOS REST when MCP is unavailable, SSH / IxOS CLI
+

@@ -91,13 +91,15 @@ Choose tool strategy based on how many chassis are in scope:
 
 **Default:** Prefer the MCP read/write tools and the workflow index above. Do not hand-roll IxOS REST from scratch when MCP is available and sufficient.
 
-**Canonical reference:** [`scripts/ixos_api_caller.py`](../../../scripts/ixos_api_caller.py). All generated REST code must keep the **same invariants** as that file (session auth, headers, TLS handling, relative URL resolution under `https://{chassis}/chassis/api/v2/ixos`, **202** + async polling). Treat it like the SSH runner: **patterns from the reference**, **calls from the task** — including when the user supplies the API.
+**Canonical reference:** [`scripts/ixos_api_caller.py`](scripts/ixos_api_caller.py). All generated REST code must keep the **same invariants** as that file (session auth, headers, TLS handling, relative URL resolution under `https://{chassis}/chassis/api/v2/ixos`, **202** + async polling). Treat it like the SSH runner: **patterns from the reference**, **calls from the task** — including when the user supplies the API.
+
+**REST endpoint lookup:** When searching for the correct endpoint, method, or path for an operation, read [`references/ixos_rest_api_reference.md`](references/ixos_rest_api_reference.md). This is the authoritative endpoint catalog — always consult it before guessing a path or inventing an endpoint.
 
 **Use a runtime Python script when:** the `ixia-inventory-management-mcp` server is not configured or tools fail/unavailable, the user explicitly wants a standalone script, automation must run outside Cursor/MCP, or the user gives a **specific IxOS REST** (method + path/URL + optional body/params) to run.
 
 **How to build the script:**
 
-1. **Reference implementation** — Match [`scripts/ixos_api_caller.py`](../../../scripts/ixos_api_caller.py): `POST https://{chassis}/platform/api/v1/auth/session` with the same payload shape as `authenticate`, store `apiKey`, send `Content-Type: application/json` and `x-api-key`, use `verify=False` on requests, prefix relative URIs with the IxOS base exactly as `IxRestSession.http_request` does (`get_ixos_uri()` + path when the URI does not start with `http`), and for **202 Accepted** responses follow `http_request` / `wait_for_async_operation` polling semantics. If the file is missing, reproduce from a prior read or this list — **do not** invent alternate auth URLs or header names.
+1. **Reference implementation** — Match [`scripts/ixos_api_caller.py`](scripts/ixos_api_caller.py): `POST https://{chassis}/platform/api/v1/auth/session` with the same payload shape as `authenticate`, store `apiKey`, send `Content-Type: application/json` and `x-api-key`, use `verify=False` on requests, prefix relative URIs with the IxOS base exactly as `IxRestSession.http_request` does (`get_ixos_uri()` + path when the URI does not start with `http`), and for **202 Accepted** responses follow `http_request` / `wait_for_async_operation` polling semantics. If the file is missing, reproduce from a prior read or this list — **do not** invent alternate auth URLs or header names.
 2. **Generate at runtime** — Write a **Python 3** script to a workspace path (or temp file), then run it. Include minimal copied or inlined helpers from the reference (`authenticate`, `http_request` logic as needed) plus **only** the HTTP operations required for the task. Avoid dumping the entire reference unless the user asks.
 3. **When the user supplies the API** — If they provide method, path (or full `https://...` URL), and optional JSON body / query parameters (e.g. from Developer Tools, RestAPI Console, or docs), **embed that call** in the generated script while keeping step (1) unchanged: authenticate once, then `requests` their URL with the same headers and TLS rules; resolve relative paths per `http_request` (relative segment → under `/chassis/api/v2/ixos`). If their operation returns **202**, include the same async polling loop as the reference until completion or timeout. Parse and print/return the JSON fields they care about. **Goal:** any user-specified IxOS REST that fits those transport rules should work without improvising a parallel client.
 4. **Credentials** — Load chassis IP and username/password from environment variables (e.g. `IXIA_CHASSIS_IP`, `IXIA_USERNAME`, `IXIA_PASSWORD`) or other non-echoing secure input. Follow **Safety & privacy guardrails** in this skill: never print or paste passwords into chat or logs.
@@ -111,9 +113,11 @@ Always start at the top; move down only when the upper path fails or lacks the r
 
 1. **MCP** (`ixia-inventory-management-mcp`) — default. Use for all fleet reads, writes, and named workflows.
 2. **IxOS REST** — escalate when: MCP server is unavailable, MCP returns `"NA"` after 2 retries, or the required endpoint is not exposed by MCP (e.g., `rgroups`). Anchor all generated REST scripts on `scripts/ixos_api_caller.py`.
-3. **SSH / IxOS CLI** — escalate when: REST is unavailable, or the data/action is CLI-only (no REST equivalent). Anchor all generated SSH scripts on `scripts/ixos_ssh_command_runner.py`.
+3. **SSH / IxOS CLI** — escalate when: REST is unavailable, or the data/action is CLI-only (no REST equivalent). Anchor all generated SSH scripts on `scripts/ixos_ssh_caller.py`.
 
 Do not skip levels. Do not hand-roll REST or SSH when MCP is working.
+
+**Credential lookup for paths 2 and 3:** Before generating any REST or SSH script, call `get_credentials_status` (MCP) to verify credentials exist and are valid for the target chassis. Load actual username/password from environment variables (`IXIA_CHASSIS_IP`, `IXIA_USERNAME`, `IXIA_PASSWORD`) — never hardcode or echo into chat. If `get_credentials_status` shows no credentials for the target chassis, prompt the user to add them via `add_chassis_credentials` before proceeding.
 
 ---
 
@@ -124,16 +128,20 @@ Information from an Ixia chassis can be obtained in three complementary ways:
 | Path | When to use |
 |---|---|
 | **MCP** (`ixia-inventory-management-mcp`) | Default for fleet operations, standardized reads/writes, and workflows in this skill. |
-| **IxOS REST** | MCP unavailable, MCP does not expose an endpoint, or the user gives a **specific REST** (method/path/body) — always anchor generated scripts on [`scripts/ixos_api_caller.py`](../../../scripts/ixos_api_caller.py) and **Direct IxOS REST** below (session + headers + URL rules + 202 polling); plug in their API details at runtime. |
-| **SSH + IxOS CLI** | CLI-only output, debugging, or commands not wrapped by MCP/REST — generate **runtime Python** from [`scripts/ixos_ssh_command_runner.py`](../../../scripts/ixos_ssh_command_runner.py) per **SSH / IxOS CLI** below (same “generate then run” model as REST). |
+| **IxOS REST** | MCP unavailable, MCP does not expose an endpoint, or the user gives a **specific REST** (method/path/body) — always anchor generated scripts on [`scripts/ixos_api_caller.py`](scripts/ixos_api_caller.py) and **Direct IxOS REST** below; look up endpoints in [`references/ixos_rest_api_reference.md`](references/ixos_rest_api_reference.md) before writing any path. |
+| **SSH + IxOS CLI** | CLI-only output, debugging, or commands not wrapped by MCP/REST — generate **runtime Python** from [`scripts/ixos_ssh_caller.py`](scripts/ixos_ssh_caller.py) per **SSH / IxOS CLI** below; look up commands in [`references/ixos_ssh_cli_command_reference.md`](references/ixos_ssh_cli_command_reference.md). Use `<partial-cmd> ?` on chassis to discover sub-commands interactively. |
 
 ### SSH / IxOS CLI (Paramiko)
 
-**Canonical reference:** [`scripts/ixos_ssh_command_runner.py`](../../../scripts/ixos_ssh_command_runner.py). Do **not** invent alternate Paramiko flows — reuse its **`connect`**, **`run_exec_command`**, **`run_shell_sequence`**, and **`strip_ansi`** patterns (and the drain-until-prompt behavior inside `run_shell_sequence`) when generating code.
+**Canonical reference:** [`scripts/ixos_ssh_caller.py`](scripts/ixos_ssh_caller.py). Do **not** invent alternate Paramiko flows — reuse its **`connect`**, **`run_exec_command`**, **`run_shell_sequence`**, and **`strip_ansi`** patterns (and the drain-until-prompt behavior inside `run_shell_sequence`) when generating code.
+
+**CLI command lookup:** When searching for the correct CLI command or syntax for an operation, read [`references/ixos_ssh_cli_command_reference.md`](references/ixos_ssh_cli_command_reference.md). This is the authoritative CLI reference — always consult it before guessing a command name or argument.
+
+**IxOS CLI help shortcut:** Appending `?` to any partial command (e.g. `show ?`, `set ixos ?`) displays available sub-commands and options directly on the chassis. Use this interactively to discover options when the reference is incomplete or the IxOS version may differ.
 
 **How to build the script (same discipline as Direct IxOS REST):**
 
-1. **Reference implementation** — Patterns must match [`scripts/ixos_ssh_command_runner.py`](../../../scripts/ixos_ssh_command_runner.py): SSH via Paramiko, optional **`exec_command`** path vs scripted **`invoke_shell`** + `enter chassis` + CLI lines + read until chassis prompt. If that file is missing from the workspace, reproduce those helpers from a prior read — do not guess PTY vs exec semantics.
+1. **Reference implementation** — Patterns must match [`scripts/ixos_ssh_caller.py`](scripts/ixos_ssh_caller.py): SSH via Paramiko, optional **`exec_command`** path vs scripted **`invoke_shell`** + `enter chassis` + CLI lines + read until chassis prompt. If that file is missing from the workspace, reproduce those helpers from a prior read — do not guess PTY vs exec semantics.
 2. **Generate at runtime** — Write a **Python 3** script to a workspace path (or temp file), then run it. Paste or adapt **only** the helpers you need plus the **specific CLI commands** and parsing logic to extract the requested values from stdout/buffer text. Avoid copying the entire file unless the user asks for a full clone.
 3. **Credentials** — Same as REST: `IXIA_CHASSIS_IP`, `IXIA_USERNAME`, `IXIA_PASSWORD` (or equivalents); never echo passwords into chat or logs (**Safety & privacy guardrails**).
 4. **Writes** — Same confirmation/tier rules as REST-generated scripts (**references/write-operations.md**).
@@ -146,7 +154,7 @@ Information from an Ixia chassis can be obtained in three complementary ways:
 
 **B — `invoke_shell` + scripted sends** — Opens a PTY and programmatically sends `enter chassis`, then each CLI line ending with `\n`, draining output until the `#`-style prompt (same automation as an unattended terminal script — **no human in the loop**). Prefer this when the appliance exposes IxOS CLI only through a login shell.
 
-Implementation helpers live in [`scripts/ixos_ssh_command_runner.py`](../../../scripts/ixos_ssh_command_runner.py): **`run_exec_command`**, **`run_shell_sequence`**, plus **`license_check_try_exec_then_shell`** if you want to try exec first and fall back to shell.
+Implementation helpers live in [`scripts/ixos_ssh_caller.py`](scripts/ixos_ssh_caller.py): **`run_exec_command`**, **`run_shell_sequence`**, plus **`license_check_try_exec_then_shell`** if you want to try exec first and fall back to shell.
 
 Shared steps for both paths:
 
@@ -163,7 +171,7 @@ Shared steps for both paths:
 
 Use this pattern when the user wants to change resource group / “personality” via IxOS REST (e.g. behavior observed in chassis **Developer Tools** or RestAPI Console).
 
-1. **List definitions** — After auth (same session as [`scripts/ixos_api_caller.py`](../../../scripts/ixos_api_caller.py)), `GET /chassis/api/v2/ixos/rgroups` (full URL: `https://{chassis}/chassis/api/v2/ixos/rgroups`). The payload is a collection of group **configurations**.
+1. **List definitions** — After auth (same session as [`scripts/ixos_api_caller.py`](scripts/ixos_api_caller.py)), `GET /chassis/api/v2/ixos/rgroups` (full URL: `https://{chassis}/chassis/api/v2/ixos/rgroups`). The payload is a collection of group **configurations**.
 2. **Interpret fields** — Each item includes at least:
    - `id` — **configuration ID** (integer). This is the path segment for `setcurrent`, *not* a substitute for carefully checking `rgNumber` and description together.
    - `rgNumber` — resource group index on the chassis.

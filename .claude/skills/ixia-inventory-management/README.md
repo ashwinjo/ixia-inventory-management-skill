@@ -21,19 +21,32 @@ Plus a first-class **value proposition** doc for leadership conversations.
 ## Layout
 
 ```
-ixia-inventory/
+ixia-inventory-management/
 ├── SKILL.md                              # Triggering, workflow index, defaults
+├── fixes.md                              # Live overrides applied every invocation
 ├── references/
 │   ├── glossary.md                       # Ixia domain terms
 │   ├── thresholds.md                     # Default SLOs + override format
 │   ├── value-proposition.md              # VP-facing comparison
+│   ├── write-operations.md               # Write-op tiers and confirmation rules
+│   ├── ixos_rest_api_reference.md        # Full IxOS chassis API v2 endpoint list
 │   └── workflows/
 │       ├── fleet-health-check.md
 │       ├── capacity-report.md
 │       ├── license-audit.md
-│       └── troubleshooting.md
+│       ├── troubleshooting.md
+│       ├── port-reservation.md
+│       ├── port-release.md
+│       ├── stuck-port-recovery.md
+│       ├── credential-management.md
+│       ├── topology-discovery.md
+│       ├── pre-test-checklist.md
+│       └── post-test-cleanup.md
 ├── scripts/
-│   └── fleet_health_report.py            # Deterministic aggregator (CI / cron)
+│   ├── fleet_health_report.py            # Deterministic aggregator (CI / cron)
+│   ├── ixos_api_caller.py                # IxOS REST reference implementation
+│   ├── ixos_ssh_command_runner.py        # IxOS SSH/Paramiko reference implementation
+│   └── validate-port-write.sh           # PreToolUse hook for port write safety
 ├── assets/
 │   └── thresholds.example.json           # Copy, edit, drop next to config.json
 └── tests/

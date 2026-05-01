@@ -111,6 +111,28 @@
   .mafter { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; color: var(--red); }
   .mlabel { font-size: 0.75rem; color: var(--dim); margin-top: 0.4rem; line-height: 1.4; }
 
+  /* quick start */
+  .qs-steps { display: flex; flex-direction: column; gap: 0; margin-bottom: 2.5rem; }
+  .qs-step { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0 1.5rem; padding-bottom: 2.25rem; position: relative; }
+  .qs-step:not(:last-child)::after { content: ''; position: absolute; left: 1.2rem; top: 2.2rem; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--border), transparent); }
+  .qs-num { padding-top: 0.1rem; }
+  .qs-num span { display: flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--border); border-radius: 2px; background: var(--card); font-family: var(--mono); font-size: 0.62rem; color: var(--red); letter-spacing: 0.05em; }
+  .qs-step-title { font-size: 0.95rem; font-weight: 600; color: var(--white); margin-bottom: 0.3rem; letter-spacing: -0.01em; }
+  .qs-step-title code { font-family: var(--mono); font-size: 0.82rem; color: var(--red); background: rgba(204,0,0,0.1); padding: 0.1rem 0.35rem; border-radius: 2px; font-weight: 400; }
+  .qs-step-desc { font-size: 0.82rem; color: var(--dim); margin-bottom: 0.85rem; line-height: 1.65; }
+  .qs-tree { background: var(--card); border: 1px solid var(--border); border-radius: 3px; padding: 1.25rem 1.5rem; font-family: var(--mono); font-size: 0.73rem; line-height: 2; margin-bottom: 1.5rem; overflow-x: auto; }
+  .t-root { color: var(--white); font-weight: 600; }
+  .t-dir { color: #aaa; }
+  .t-file { color: #555; }
+  .t-badge { color: var(--red); font-size: 0.65rem; letter-spacing: 0.05em; }
+  .t-note { color: #383838; }
+  .qs-callout { background: var(--card); border: 1px solid var(--border); border-radius: 3px; padding: 1.4rem 1.5rem 1.4rem 1.75rem; position: relative; overflow: hidden; }
+  .qs-callout::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 100%; background: var(--red); }
+  .qs-callout-label { font-family: var(--mono); font-size: 0.62rem; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.55rem; }
+  .qs-callout-text { font-size: 0.84rem; color: #888; line-height: 1.8; }
+  .qs-callout-text strong { color: var(--white); font-weight: 600; }
+  .qs-callout-text code { font-family: var(--mono); font-size: 0.77rem; color: var(--red); background: rgba(204,0,0,0.08); padding: 0.05rem 0.3rem; border-radius: 2px; }
+
   /* footer */
   footer { border-top: 1px solid var(--border); padding: 1.5rem; text-align: center; font-family: var(--mono); font-size: 0.68rem; color: #333; }
   footer em { color: #550000; font-style: normal; }
@@ -138,8 +160,112 @@
     <span class="pill">16 API Tools</span>
     <span class="pill">3 Access Paths</span>
     <span class="pill">Self-learning</span>
+    <span class="pill">Self-contained</span>
   </div>
 </div>
+
+<hr>
+
+<!-- QUICK START -->
+<section>
+  <div class="label">// Zero config · drop-in install</div>
+  <h2>From clone to fleet query in 3 steps</h2>
+  <p class="desc">Everything ships inside <code style="font-family:var(--mono);font-size:0.82rem;color:var(--red);background:rgba(204,0,0,0.1);padding:0.1rem 0.3rem;border-radius:2px">.claude/</code> — scripts, agents, commands, references, and safety hooks. No external dependencies. No broken paths after install. Copy one folder, done.</p>
+
+  <div class="qs-steps">
+
+    <div class="qs-step">
+      <div class="qs-num"><span>01</span></div>
+      <div>
+        <div class="qs-step-title">Copy <code>.claude/</code> into your project</div>
+        <div class="qs-step-desc">Skills, agents, reference scripts, safety hooks — all bundled. Nothing to wire up externally. Works project-local or drop into <code style="font-family:var(--mono);font-size:0.78rem;color:var(--red)">~/.claude/</code> for global access.</div>
+        <div class="term">
+          <div class="term-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="term-title">shell</span></div>
+          <div class="term-body">
+            <div><span class="x"># project-local install</span></div>
+            <div><span class="p">$ </span><span class="c">cp -r ixia-inventory-management/.claude/ your-project/</span></div>
+            <br>
+            <div><span class="x"># or global — available in every Claude Code session</span></div>
+            <div><span class="p">$ </span><span class="c">cp -r .claude/ ~/.claude/</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="qs-step">
+      <div class="qs-num"><span>02</span></div>
+      <div>
+        <div class="qs-step-title">Start the MCP server</div>
+        <div class="qs-step-desc">One Docker command. Handles parallel fleet queries, credential caching, and connection pooling automatically. Point it at your <code style="font-family:var(--mono);font-size:0.78rem;color:var(--red)">chassis.json</code> config.</div>
+        <div class="term">
+          <div class="term-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="term-title">shell</span></div>
+          <div class="term-body">
+            <div><span class="p">$ </span><span class="c">docker run -d --name ixia-mcp \</span></div>
+            <div><span class="c">&nbsp;&nbsp;&nbsp;&nbsp;-v ./chassis.json:/config/chassis.json \</span></div>
+            <div><span class="c">&nbsp;&nbsp;&nbsp;&nbsp;-p 8888:8888 \</span></div>
+            <div><span class="c">&nbsp;&nbsp;&nbsp;&nbsp;ghcr.io/ashwinjo/ixia-inventory-management-mcp:latest</span></div>
+            <br>
+            <div><span class="ok">✓ ixia-mcp started · :8888 · 14 chassis loaded</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="qs-step">
+      <div class="qs-num"><span>03</span></div>
+      <div>
+        <div class="qs-step-title">Open Claude Code — ask in plain English</div>
+        <div class="qs-step-desc">No CLI flags, no dashboard tabs, no runbook lookup. The skill routes to the right tool, applies thresholds, and returns a table with a next-step offer — in under a second for most queries.</div>
+        <div class="term">
+          <div class="term-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="term-title">Claude Code</span></div>
+          <div class="term-body">
+            <div><span class="p">you › </span><span class="c">Fleet health check</span></div>
+            <div class="x">──────────────────────────────────────</div>
+            <div class="h">Skill: ixia-inventory-management</div>
+            <div class="h">Reading fixes.md · 2 ACTIVE entries applied</div>
+            <div class="h">→ get_all_chassis_summary (14 chassis, parallel)</div>
+            <div class="x">──────────────────────────────────────</div>
+            <div>Fleet · 2026-04-30 · 14 chassis</div>
+            <div>🟢 <span class="ok">11 healthy</span> &nbsp; 🟡 <span class="warn">2 degraded</span> &nbsp; 🔴 <span class="err">1 critical</span></div>
+            <br>
+            <div class="warn">10.36.237.45 · XGS-0041 · CPU 78% 🟡 · License 8d ⚠</div>
+            <div class="err">10.36.237.61 · — · Unreachable 🔴</div>
+            <br>
+            <div class="x">Drill into .61? Export full fleet as JSON?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="qs-tree">
+<div class="t-root">your-project/</div>
+<div class="t-dir">└── .claude/ <span class="t-note">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← entire skill self-contained here</span></div>
+<div class="t-dir">&nbsp;&nbsp;&nbsp;&nbsp;├── skills/ixia-inventory-management/</div>
+<div class="t-dir">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; ├── SKILL.md <span class="t-note">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← triggers · workflows · thresholds · output rules</span></div>
+<div class="t-dir">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; ├── scripts/ <span class="t-badge">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;★ bundled (was root-level — now portable)</span></div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp; ├── ixos_api_caller.py <span class="t-note">&nbsp;&nbsp;&nbsp;&nbsp;← REST session · auth · 202 async polling</span></div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp; ├── ixos_ssh_command_runner.py <span class="t-note">← Paramiko exec + invoke_shell</span></div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp; ├── validate-port-write.sh <span class="t-note">&nbsp;← PreToolUse safety hook (ping + range guard)</span></div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp; └── fleet_health_report.py <span class="t-note">← deterministic CI/cron aggregator</span></div>
+<div class="t-dir">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; ├── references/ <span class="t-badge">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;★ bundled</span></div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp; ├── ixos_rest_api_reference.md <span class="t-note">← full chassis API v2 endpoint index</span></div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp; ├── thresholds.md · glossary.md · value-proposition.md</div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp; └── workflows/ (11 step-by-step guides)</div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; ├── fixes.md <span class="t-note">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← self-learning log · grows with production use</span></div>
+<div class="t-file">&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp; └── tests/evals.json</div>
+<div class="t-dir">&nbsp;&nbsp;&nbsp;&nbsp;├── agents/ <span class="t-note">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← 7 specialized agents (fleet-health · port-ops · license-auditor …)</span></div>
+<div class="t-dir">&nbsp;&nbsp;&nbsp;&nbsp;└── commands/ <span class="t-note">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← 4 slash commands (expiring-licenses · sensor-compliance …)</span></div>
+  </div>
+
+  <div class="qs-callout">
+    <div class="qs-callout-label">// The architecture insight</div>
+    <div class="qs-callout-text">
+      Reference implementations (<code>ixos_api_caller.py</code>, <code>ixos_ssh_command_runner.py</code>) and safety hooks (<code>validate-port-write.sh</code>) ship <strong>inside the skill directory</strong> — not in a project root that breaks on install. When Claude escalates MCP → REST → SSH, all three tiers are in context, path-stable, and ready on any machine that has the <code>.claude/</code> folder. No <code>../../../</code> escaping the skill dir. No post-install wiring. <strong>Copy one folder. Ship the whole system.</strong>
+    </div>
+  </div>
+</section>
 
 <hr>
 
@@ -280,12 +406,12 @@
     </div>
     <div class="path">
       <div class="path-n">② IxOS REST</div>
-      <div class="path-d">Direct REST via ixos_api_caller.py. Session auth, x-api-key header, 202 async polling. For endpoints not exposed by MCP (e.g. rgroups).</div>
+      <div class="path-d">Direct REST via <code style="font-family:var(--mono);font-size:0.72rem;color:var(--red)">scripts/ixos_api_caller.py</code> — bundled inside the skill. Session auth, x-api-key header, 202 async polling. For endpoints not exposed by MCP (e.g. rgroups).</div>
       <div class="path-when">Escalate when MCP unavailable or returns persistent NA.</div>
     </div>
     <div class="path">
       <div class="path-n">③ SSH / IxOS CLI</div>
-      <div class="path-d">Paramiko via ixos_ssh_command_runner.py. exec_command or invoke_shell with chassis prompt drain. For CLI-only data.</div>
+      <div class="path-d">Paramiko via <code style="font-family:var(--mono);font-size:0.72rem;color:var(--red)">scripts/ixos_ssh_command_runner.py</code> — bundled inside the skill. exec_command or invoke_shell with chassis prompt drain. For CLI-only data.</div>
       <div class="path-when">Escalate when REST unavailable or task is CLI-only.</div>
     </div>
   </div>

@@ -128,7 +128,7 @@ class IxRestSession(object):
             while operation_status == 'IN_PROGRESS':
                 response = self.http_request('GET', response_body['url'])
                 response_body = response.data
-                operation_status = response_body['state']                    
+                operation_status = response_body['state']
 
                 if int(time.time() - start_time) > self.timeout:
                     raise IxRestException('timeout occured while polling for async operation')
