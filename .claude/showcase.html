@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ixia Fleet Intelligence — Claude Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest:    #001e2b;
+    --green:     #00ed64;
+    --dkgreen:   #00684a;
+    --teal:      #1eaedb;
+    --deep:      #1c2d38;
+    --border-dk: #3d4f58;
+    --border-lt: #b8c4c2;
+    --cool:      #5c6c75;
+    --white:     #ffffff;
+    --black:     #000000;
+    --input:     #e8edeb;
+    --serif:     'DM Serif Display', Georgia, serif;
+    --sans:      'Inter', system-ui, sans-serif;
+    --mono:      'Source Code Pro', 'Courier New', monospace;
+    --shadow-forest: rgba(0,30,43,0.12) 0px 26px 44px, rgba(0,0,0,0.13) 0px 7px 13px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); line-height: 1.5; background: var(--white); color: var(--black); }
+
+  /* ── Shared ────────────────────────────────────────────────── */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+
+  .label-mono {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .section-dark  { background: var(--forest); color: var(--white); padding: 6rem 0; }
+  .section-light { background: var(--white);  color: var(--black); padding: 6rem 0; }
+
+  /* ── HERO ──────────────────────────────────────────────────── */
+  .hero { background: var(--forest); color: var(--white); padding: 7rem 0 5rem; }
+  .hero .label-mono { color: var(--green); }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+  .hero h1 .accent { color: var(--green); }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--input);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 4rem; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    border: 1px solid var(--border-dk);
+    color: var(--input);
+    background: transparent;
+  }
+  .pill.active {
+    background: var(--dkgreen);
+    border-color: var(--dkgreen);
+    color: var(--black);
+  }
+
+  /* ── Terminal ──────────────────────────────────────────────── */
+  .term {
+    background: var(--deep);
+    border: 1px solid var(--border-dk);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-forest);
+  }
+  .term-bar {
+    background: var(--forest);
+    border-bottom: 1px solid var(--border-dk);
+    padding: 0.7rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .term-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--cool);
+    margin-left: 0.5rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .term-body {
+    padding: 1.5rem 1.75rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 2;
+  }
+
+  /* terminal color roles */
+  .tp { color: var(--green); }
+  .tc { color: var(--input); }
+  .tx { color: var(--border-dk); }
+  .th { color: var(--cool); }
+  .tok { color: #22c55e; }
+  .twarn { color: #f59e0b; }
+  .terr { color: #ef4444; }
+  .tw { color: #94a3b8; }
+
+  /* ── How it works (light) ──────────────────────────────────── */
+  .section-light .label-mono { color: var(--dkgreen); }
+  .section-light h2 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+  }
+  .section-light .section-desc {
+    font-size: 1rem;
+    font-weight: 300;
+    color: #4b5563;
+    max-width: 540px;
+    line-height: 1.8;
+    margin-bottom: 3.5rem;
+  }
+
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 0 2rem;
+    padding-bottom: 3rem;
+    position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.6rem;
+    top: 3rem;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--border-lt), transparent);
+  }
+  .step-num {
+    display: flex;
+    align-items: flex-start;
+    padding-top: 0.2rem;
+  }
+  .step-num span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-lt);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--dkgreen);
+    background: white;
+    box-shadow: rgba(0,0,0,0.05) 0px 2px 8px;
+  }
+  .step-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--black);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.01em;
+  }
+  .step-desc {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: #6b7280;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+
+  /* ── Demo grid (dark) ──────────────────────────────────────── */
+  .section-dark .label-mono { color: var(--green); }
+  .section-dark h2 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+  }
+  .section-dark .section-desc {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--cool);
+    max-width: 540px;
+    line-height: 1.8;
+    margin-bottom: 3.5rem;
+  }
+  .term-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* ── Stats (light) ─────────────────────────────────────────── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--border-lt);
+    border: 1px solid var(--border-lt);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 3.5rem;
+    box-shadow: rgba(0,0,0,0.05) 0px 2px 8px;
+  }
+  .stat {
+    background: white;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+  .stat-n {
+    display: block;
+    font-family: var(--serif);
+    font-size: 2.75rem;
+    color: var(--dkgreen);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .stat-l {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #9ca3af;
+  }
+
+  /* ── Capability table (light) ──────────────────────────────── */
+  .cap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .cap-table th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #9ca3af;
+    padding: 0.75rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-lt);
+    font-weight: 500;
+  }
+  .cap-table td {
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid #f3f4f6;
+    color: #4b5563;
+    font-weight: 300;
+    line-height: 1.5;
+    vertical-align: middle;
+  }
+  .cap-table tr:last-child td { border-bottom: none; }
+  .cap-table tr:hover td { background: #f9fafb; }
+  .cap-table td:first-child {
+    color: var(--black);
+    font-weight: 500;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .badge-read  { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .badge-write { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .badge-rest  { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+  /* ── Access paths (dark) ───────────────────────────────────── */
+  .path-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border-dk);
+    border: 1px solid var(--border-dk);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-forest);
+  }
+  .path-card {
+    background: var(--deep);
+    padding: 2rem;
+  }
+  .path-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .path-title {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+  }
+  .path-desc {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--cool);
+    line-height: 1.7;
+  }
+  .path-when {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--border-dk);
+    margin-top: 1rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Self-learning (light) ─────────────────────────────────── */
+  .learn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .learn-card {
+    background: white;
+    border: 1px solid var(--border-lt);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: rgba(0,0,0,0.04) 0px 2px 8px;
+  }
+  .learn-card-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dkgreen);
+    margin-bottom: 0.75rem;
+  }
+  .learn-card-body {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: #4b5563;
+    line-height: 1.75;
+  }
+  .learn-steps {
+    list-style: none;
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .learn-steps li {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: #6b7280;
+    padding-left: 1.25rem;
+    position: relative;
+    line-height: 1.6;
+  }
+  .learn-steps li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--dkgreen);
+  }
+
+  /* ── Value (dark) ──────────────────────────────────────────── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+  .metric-card {
+    background: var(--deep);
+    border: 1px solid var(--border-dk);
+    border-radius: 16px;
+    padding: 1.75rem 1.75rem 1.75rem 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-forest);
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+  }
+  .metric-before {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--border-dk);
+    text-decoration: line-through;
+    text-decoration-color: #ef4444;
+    line-height: 1.2;
+  }
+  .metric-after {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--green);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .metric-label {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--cool);
+    line-height: 1.4;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    margin-top: 3rem;
+  }
+  .compare-table th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0.75rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-dk);
+    font-weight: 500;
+  }
+  .compare-table th:first-child { color: var(--cool); }
+  .compare-table th:nth-child(2) { color: var(--border-dk); }
+  .compare-table th:nth-child(3) { color: var(--green); }
+  .compare-table td {
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--deep);
+    vertical-align: top;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child { color: var(--input); font-weight: 500; }
+  .compare-table td:nth-child(2) { color: var(--border-dk); }
+  .compare-table td:nth-child(3) { color: var(--cool); }
+
+  /* ── Value Proposition ─────────────────────────────────────── */
+  .vp-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border-dk);
+    border: 1px solid var(--border-dk);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 3.5rem;
+    box-shadow: var(--shadow-forest);
+  }
+  .vp-half {
+    background: var(--deep);
+    padding: 2rem;
+  }
+  .vp-half-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .vp-half-label.dim  { color: var(--border-dk); }
+  .vp-half-label.bright { color: var(--green); }
+  .vp-half-title {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+  .vp-half.dim-side .vp-half-title  { color: var(--border-dk); }
+  .vp-half.bright-side .vp-half-title { color: var(--white); }
+  .vp-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .vp-item {
+    font-size: 0.85rem;
+    font-weight: 300;
+    line-height: 1.6;
+    padding-left: 1.1rem;
+    position: relative;
+  }
+  .vp-item::before {
+    content: '–';
+    position: absolute;
+    left: 0;
+  }
+  .vp-half.dim-side .vp-item    { color: var(--border-dk); }
+  .vp-half.dim-side .vp-item::before { color: #ef4444; }
+  .vp-half.bright-side .vp-item  { color: var(--cool); }
+  .vp-half.bright-side .vp-item::before { color: var(--green); }
+
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 3.5rem;
+  }
+  .flow-node {
+    flex: 1;
+    background: var(--deep);
+    border: 1px solid var(--border-dk);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+  }
+  .flow-node-label {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cool);
+    margin-bottom: 0.3rem;
+  }
+  .flow-node-val {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--white);
+  }
+  .flow-arrow {
+    flex: 0 0 2rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--border-dk);
+  }
+  .flow-row.ai .flow-arrow { color: var(--green); }
+  .flow-row.ai .flow-node { border-color: var(--dkgreen); }
+  .flow-row.ai .flow-node-val { color: var(--green); }
+
+  .leverage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border-dk);
+    border: 1px solid var(--border-dk);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 3.5rem;
+    box-shadow: var(--shadow-forest);
+  }
+  .leverage-card {
+    background: var(--deep);
+    padding: 1.75rem 2rem;
+  }
+  .leverage-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .leverage-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+  .leverage-desc {
+    font-size: 0.83rem;
+    font-weight: 300;
+    color: var(--cool);
+    line-height: 1.7;
+  }
+
+  .ai-native-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 3.5rem;
+  }
+  .ai-card {
+    background: var(--deep);
+    border: 1px solid var(--border-dk);
+    border-radius: 16px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-forest);
+  }
+  .ai-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(to right, var(--green), var(--dkgreen));
+  }
+  .ai-card-num {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .ai-card-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .ai-card-body {
+    font-size: 0.83rem;
+    font-weight: 300;
+    color: var(--cool);
+    line-height: 1.7;
+  }
+
+  .pitch-quote {
+    background: var(--deep);
+    border: 1px solid var(--border-dk);
+    border-radius: 16px;
+    padding: 2.5rem 3rem;
+    margin-bottom: 3.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-forest);
+  }
+  .pitch-quote::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--green);
+  }
+  .pitch-quote p {
+    font-family: var(--serif);
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .pitch-quote p:last-child { margin-bottom: 0; color: var(--green); }
+
+  /* ── Footer ────────────────────────────────────────────────── */
+  footer {
+    background: var(--forest);
+    border-top: 1px solid var(--border-dk);
+    padding: 2rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: var(--border-dk);
+    text-transform: uppercase;
+  }
+  footer span { color: var(--green); }
+
+  /* inline code */
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: rgba(0,104,74,0.12);
+    color: var(--dkgreen);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+  }
+  .section-dark code {
+    background: rgba(0,237,100,0.1);
+    color: var(--green);
+  }
+
+  /* ── Responsive ────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .term-grid     { grid-template-columns: 1fr; }
+    .stat-row      { grid-template-columns: repeat(3, 1fr); }
+    .path-grid     { grid-template-columns: 1fr; }
+    .learn-grid    { grid-template-columns: 1fr; }
+    .step          { grid-template-columns: 2.5rem 1fr; }
+    .vp-split      { grid-template-columns: 1fr; }
+    .ai-native-grid { grid-template-columns: 1fr; }
+    .flow-row      { flex-direction: column; gap: 0.5rem; }
+    .flow-arrow    { transform: rotate(90deg); }
+  }
+  @media (max-width: 480px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ HERO ══ -->
+<header class="hero">
+  <div class="wrap">
+    <span class="label-mono">// Claude Code Skill · Ixia Fleet Intelligence</span>
+    <h1>
+      Lab fleet answers<br>
+      in <span class="accent">plain English</span>
+    </h1>
+    <p class="hero-sub">
+      One natural-language sentence returns a senior-engineer-quality answer —
+      fleet health, port capacity, license compliance, incident diagnosis.
+      No runbooks. No dashboards. No CLI flags.
+    </p>
+    <div class="pills">
+      <span class="pill active">1 Skill</span>
+      <span class="pill active">7 Agents</span>
+      <span class="pill active">4 Commands</span>
+      <span class="pill">16 MCP Tools</span>
+      <span class="pill">3 Access Paths</span>
+      <span class="pill">Self-learning</span>
+    </div>
+
+    <!-- hero terminal -->
+    <div class="term" style="max-width:620px">
+      <div class="term-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="term-title">Claude Code</span>
+      </div>
+      <div class="term-body">
+        <div><span class="tp">you › </span><span class="tc">Fleet health check</span></div>
+        <div class="tx">────────────────────────────────────────</div>
+        <div class="th">Skill: ixia-inventory-management</div>
+        <div class="th">→ get_all_chassis_summary (14 chassis, parallel)</div>
+        <div class="tx">────────────────────────────────────────</div>
+        <div class="tc">Fleet · 2026-05-01 · 14 chassis</div>
+        <div>🟢 <span class="tok">11 healthy</span> &nbsp; 🟡 <span class="twarn">2 degraded</span> &nbsp; 🔴 <span class="terr">1 critical</span></div>
+        <br>
+        <div class="twarn">10.36.237.45 · XGS-0041 · CPU 78% 🟡 · License 8d ⚠</div>
+        <div class="terr">10.36.237.61 · — · Unreachable 🔴</div>
+        <br>
+        <div class="tx">Drill into .61? Export full fleet as JSON?</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════ HOW IT WORKS ══ -->
+<section class="section-light">
+  <div class="wrap">
+    <span class="label-mono" style="color:var(--dkgreen)">// Setup</span>
+    <h2>From clone to fleet query in 3 steps</h2>
+    <p class="section-desc">Everything ships inside <code>.claude/</code> — scripts, agents, commands, references, and safety hooks. No broken paths after install.</p>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num"><span>01</span></div>
+        <div>
+          <div class="step-title">Start the MCP server</div>
+          <div class="step-desc">One Docker command. Handles parallel fleet queries, credential caching, and connection pooling. Point it at your <code>chassis.json</code>.</div>
+          <div class="term" style="background:#0f172a;border-color:#1e293b">
+            <div class="term-bar" style="background:#0a0f1a;border-color:#1e293b">
+              <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+              <span class="term-title">shell</span>
+            </div>
+            <div class="term-body" style="font-size:0.75rem;line-height:1.9">
+              <div><span class="tp">$ </span><span class="tc">docker run -d --name ixia-mcp \</span></div>
+              <div><span class="tc">&nbsp;&nbsp;-v ./chassis.json:/config/chassis.json \</span></div>
+              <div><span class="tc">&nbsp;&nbsp;-p 8888:8888 \</span></div>
+              <div><span class="tc">&nbsp;&nbsp;ghcr.io/ashwinjo/ixia-inventory-management-mcp:latest</span></div>
+              <br>
+              <div><span class="tok">✓ ixia-mcp started · :8888 · 14 chassis loaded</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num"><span>02</span></div>
+        <div>
+          <div class="step-title">Register with Claude Code</div>
+          <div class="step-desc">Add the MCP server to your <code>.mcp.json</code>. Claude Code picks it up automatically on next session start.</div>
+          <div class="term" style="background:#0f172a;border-color:#1e293b">
+            <div class="term-bar" style="background:#0a0f1a;border-color:#1e293b">
+              <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+              <span class="term-title">.mcp.json</span>
+            </div>
+            <div class="term-body" style="font-size:0.75rem;line-height:1.9">
+              <div><span class="tx">{</span></div>
+              <div><span class="tw">&nbsp;&nbsp;"mcpServers"</span><span class="tx">: {</span></div>
+              <div><span class="tw">&nbsp;&nbsp;&nbsp;&nbsp;"ixia-inventory-management-mcp"</span><span class="tx">: {</span></div>
+              <div><span class="tw">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type"</span><span class="tx">: </span><span class="tok">"http"</span><span class="tx">,</span></div>
+              <div><span class="tw">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"url"</span><span class="tx">: </span><span class="tok">"http://localhost:8888"</span></div>
+              <div><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+              <div><span class="tx">&nbsp;&nbsp;}</span></div>
+              <div><span class="tx">}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num"><span>03</span></div>
+        <div>
+          <div class="step-title">Ask in plain English</div>
+          <div class="step-desc">No CLI flags, no dashboard navigation. The skill routes to the right tool, applies thresholds, and returns a table with a next-step offer.</div>
+          <div class="term" style="background:#0f172a;border-color:#1e293b">
+            <div class="term-bar" style="background:#0a0f1a;border-color:#1e293b">
+              <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+              <span class="term-title">Claude Code</span>
+            </div>
+            <div class="term-body" style="font-size:0.75rem;line-height:2">
+              <div><span class="tp">you › </span><span class="tc">Do I have 24 free 100G ports?</span></div>
+              <div><span class="tp">you › </span><span class="tc">Licenses expiring in 90 days?</span></div>
+              <div><span class="tp">you › </span><span class="tc">Troubleshoot 10.36.237.45 — tests failing</span></div>
+              <div><span class="tp">you › </span><span class="tc">/expiring_license_windows noc@lab.com</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ LIVE DEMOS ══ -->
+<section class="section-dark">
+  <div class="wrap">
+    <span class="label-mono">// Live examples</span>
+    <h2>Ask anything. Get a table back.</h2>
+    <p class="section-desc">No command flags. No dashboards. No runbook lookup.</p>
+
+    <div class="term-grid">
+
+      <div class="term">
+        <div class="term-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="term-title">Fleet Health</span></div>
+        <div class="term-body">
+          <div><span class="tp">you › </span><span class="tc">Fleet health check</span></div>
+          <div class="tx">──────────────────────────────────────</div>
+          <div class="th">Fleet · 14 chassis · 2026-05-01</div>
+          <div>🟢 <span class="tok">11</span> &nbsp; 🟡 <span class="twarn">2</span> &nbsp; 🔴 <span class="terr">1</span></div>
+          <br>
+          <div class="th">ANOMALIES</div>
+          <div class="tx">IP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Serial &nbsp;&nbsp; Issue</div>
+          <div class="twarn">10.36.237.45 &nbsp; XGS-0041 &nbsp; CPU 78% 🟡</div>
+          <div class="twarn">10.36.237.52 &nbsp; XGS-0017 &nbsp; IxOS 9.10 EOL 🟡</div>
+          <div class="terr">10.36.237.61 &nbsp; — &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Unreachable 🔴</div>
+          <br>
+          <div class="tx">Drill into .61?</div>
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="term-title">Port Capacity</span></div>
+        <div class="term-body">
+          <div><span class="tp">you › </span><span class="tc">Do I have 24 free 100G ports?</span></div>
+          <div class="tx">──────────────────────────────────────</div>
+          <div class="tok">YES — 31 available across 4 chassis</div>
+          <br>
+          <div class="tx">Chassis &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Card &nbsp; Ports</div>
+          <div class="tw">10.36.237.45 &nbsp;&nbsp; 1 &nbsp;&nbsp;&nbsp;&nbsp; 1–8</div>
+          <div class="tw">10.36.237.45 &nbsp;&nbsp; 2 &nbsp;&nbsp;&nbsp;&nbsp; 1–4</div>
+          <div class="tw">10.36.237.52 &nbsp;&nbsp; 1 &nbsp;&nbsp;&nbsp;&nbsp; 1–8</div>
+          <div class="tw">10.36.237.73 &nbsp;&nbsp; 3 &nbsp;&nbsp;&nbsp;&nbsp; 1–11</div>
+          <br>
+          <div class="tx">31 available · need 24 · headroom 7</div>
+          <div class="tx">Reserve 24? → @port-ops-agent</div>
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="term-title">License Audit</span></div>
+        <div class="term-body">
+          <div><span class="tp">you › </span><span class="tc">Licenses expiring in 90 days?</span></div>
+          <div class="tx">──────────────────────────────────────</div>
+          <div class="th">License Audit · 14 chassis</div>
+          <div>🔴 <span class="terr">2 critical</span> &nbsp; 🟡 <span class="twarn">3 expiring</span> &nbsp; 🟢 <span class="tok">9 ok</span></div>
+          <br>
+          <div class="terr">ACTION REQUIRED (≤30 days)</div>
+          <div class="tx">IP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Expiry &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Days</div>
+          <div class="terr">10.36.237.45 &nbsp;&nbsp; 2026-05-09 &nbsp;&nbsp; 8d</div>
+          <div class="terr">10.36.237.61 &nbsp;&nbsp; EXPIRED &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; −3d</div>
+          <br>
+          <div class="twarn">WATCH · 10.36.237.73 · .80 · .82</div>
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="term-title">Incident Diagnosis</span></div>
+        <div class="term-body">
+          <div><span class="tp">you › </span><span class="tc">Troubleshoot 10.36.237.45</span></div>
+          <div class="tx">──────────────────────────────────────</div>
+          <div class="th">ROOT CAUSE (ranked)</div>
+          <div class="terr">🔴 License expires in 8 days</div>
+          <div class="tx">&nbsp;&nbsp; IXN-100G-PROTO · exp 2026-05-09</div>
+          <div class="terr">🔴 Port 2/3 stuck — error state</div>
+          <div class="tx">&nbsp;&nbsp; owner=jsmith · state=error</div>
+          <div class="twarn">🟡 CPU 78% — yellow band</div>
+          <br>
+          <div class="th">RECOMMENDED ACTIONS</div>
+          <div class="tw">1. Initiate license renewal</div>
+          <div class="tw">2. @port-ops-agent reboot 2/3</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ WHAT'S INCLUDED ══ -->
+<section class="section-light">
+  <div class="wrap">
+    <span class="label-mono" style="color:var(--dkgreen)">// System surface</span>
+    <h2>What's included</h2>
+    <p class="section-desc">One skill file loads full domain knowledge. Agents handle heavy lifts without polluting the main context window.</p>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-n">11</span><div class="stat-l">Workflows</div></div>
+      <div class="stat"><span class="stat-n">16</span><div class="stat-l">MCP Tools</div></div>
+      <div class="stat"><span class="stat-n">7</span><div class="stat-l">Agents</div></div>
+      <div class="stat"><span class="stat-n">4</span><div class="stat-l">Commands</div></div>
+      <div class="stat"><span class="stat-n">3</span><div class="stat-l">Access Paths</div></div>
+    </div>
+
+    <table class="cap-table">
+      <thead>
+        <tr><th>Capability</th><th>Path</th><th>Agent</th><th>Safety</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Fleet health check</td><td><span class="badge badge-read">MCP READ</span></td><td>fleet-health-scanner</td><td>Read-only</td></tr>
+        <tr><td>Port capacity &amp; allocation</td><td><span class="badge badge-read">MCP READ</span></td><td>capacity-planner</td><td>Read-only</td></tr>
+        <tr><td>License compliance audit</td><td><span class="badge badge-read">MCP READ</span></td><td>license-auditor</td><td>Read-only</td></tr>
+        <tr><td>Incident diagnosis</td><td><span class="badge badge-read">MCP READ</span></td><td>chassis-troubleshooter</td><td>Read-only</td></tr>
+        <tr><td>Physical topology (LLDP)</td><td><span class="badge badge-read">MCP READ</span></td><td>topology-mapper</td><td>Read-only</td></tr>
+        <tr><td>Port reservation / release</td><td><span class="badge badge-write">MCP WRITE</span></td><td>port-ops-agent</td><td>Confirm required</td></tr>
+        <tr><td>Stuck port reboot</td><td><span class="badge badge-write">MCP WRITE</span></td><td>port-ops-agent</td><td>Hook-gated + confirm</td></tr>
+        <tr><td>Credential audit</td><td><span class="badge badge-read">MCP READ</span></td><td>credential-auditor</td><td>Read-only</td></tr>
+        <tr><td>IxOS REST (direct)</td><td><span class="badge badge-rest">REST</span></td><td>—</td><td>Confirm before writes</td></tr>
+        <tr><td>IxOS CLI via SSH</td><td><span class="badge badge-rest">SSH</span></td><td>—</td><td>Confirm before writes</td></tr>
+        <tr><td>License expiry report + ticket</td><td>Gmail · Linear</td><td>—</td><td>/expiring_license_windows</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ SKILLS & COMMANDS ══ -->
+<section class="section-dark">
+  <div class="wrap">
+    <span class="label-mono">// Skills &amp; Commands</span>
+    <h2>3 skills · 4 commands</h2>
+    <p class="section-desc">Skills load automatically from natural language. Commands are explicit slash invocations for structured, multi-step workflows.</p>
+
+    <!-- Skills -->
+    <div style="margin-bottom:3.5rem">
+      <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1.25rem">Skills — auto-invoked by intent</div>
+      <div style="display:flex;flex-direction:column;gap:1px;background:var(--border-dk);border:1px solid var(--border-dk);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-forest)">
+
+        <div style="background:var(--deep);padding:1.75rem 2rem;display:grid;grid-template-columns:14rem 1fr;gap:1.5rem;align-items:start">
+          <div>
+            <div style="font-family:var(--mono);font-size:0.8rem;color:var(--green);margin-bottom:0.4rem">ixia-inventory-management</div>
+            <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--border-dk)">Primary skill</div>
+          </div>
+          <div style="font-size:0.875rem;font-weight:300;color:var(--cool);line-height:1.7">
+            Core fleet skill. Routes natural-language queries to the right MCP tools, applies thresholds (CPU / memory / IxOS / license / sensors), enforces output format, and enforces write-safety gates. Auto-triggered on any Ixia / chassis / port / license query.
+            <div style="margin-top:0.75rem;font-family:var(--mono);font-size:0.7rem;color:var(--border-dk)">Trigger: <span style="color:var(--cool)">"Fleet health check" · "Do I have 24 free 100G ports?" · "Troubleshoot 10.x.x.x"</span></div>
+          </div>
+        </div>
+
+        <div style="background:var(--deep);padding:1.75rem 2rem;display:grid;grid-template-columns:14rem 1fr;gap:1.5rem;align-items:start">
+          <div>
+            <div style="font-family:var(--mono);font-size:0.8rem;color:var(--green);margin-bottom:0.4rem">ixosRESTApiLookup</div>
+            <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--border-dk)">REST escalation</div>
+          </div>
+          <div style="font-size:0.875rem;font-weight:300;color:var(--cool);line-height:1.7">
+            Generates Python REST scripts against the IxOS chassis API v2. Looks up endpoints from the bundled reference catalog. Skips credential check for read-only queries — only gates on script generation. Uses MCP to discover chassis IPs.
+            <div style="margin-top:0.75rem;font-family:var(--mono);font-size:0.7rem;color:var(--border-dk)">Trigger: <span style="color:var(--cool)">"use the REST API" · "give me a script" · MCP unavailable · endpoint not in MCP (e.g. rgroups)</span></div>
+          </div>
+        </div>
+
+        <div style="background:var(--deep);padding:1.75rem 2rem;display:grid;grid-template-columns:14rem 1fr;gap:1.5rem;align-items:start">
+          <div>
+            <div style="font-family:var(--mono);font-size:0.8rem;color:var(--green);margin-bottom:0.4rem">ixosCLICommandLookup</div>
+            <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--border-dk)">SSH escalation</div>
+          </div>
+          <div style="font-size:0.875rem;font-weight:300;color:var(--cool);line-height:1.7">
+            Looks up IxOS CLI commands from the bundled SSH reference catalog and generates Paramiko scripts. Read-only queries (show, ping, ls) return the command directly — no credential check needed. Script generation gates via MCP credential lookup.
+            <div style="margin-top:0.75rem;font-family:var(--mono);font-size:0.7rem;color:var(--border-dk)">Trigger: <span style="color:var(--cool)">"via SSH" · "use the CLI" · "give me an SSH script" · REST unavailable</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Commands -->
+    <div>
+      <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1.25rem">Commands — explicit slash invocation</div>
+      <div style="background:var(--deep);border:1px solid var(--border-dk);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-forest)">
+        <table style="width:100%;border-collapse:collapse;font-size:0.875rem">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border-dk)">
+              <th style="font-family:var(--mono);font-size:0.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--cool);padding:0.9rem 1.5rem;text-align:left;font-weight:500">Command</th>
+              <th style="font-family:var(--mono);font-size:0.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--cool);padding:0.9rem 1.5rem;text-align:left;font-weight:500">How to invoke</th>
+              <th style="font-family:var(--mono);font-size:0.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--cool);padding:0.9rem 1.5rem;text-align:left;font-weight:500">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--forest)">
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.78rem;color:var(--green);white-space:nowrap">/expiring_license_windows</td>
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.72rem;color:var(--cool)">/expiring_license_windows [email]</td>
+              <td style="padding:1rem 1.5rem;font-size:0.83rem;font-weight:300;color:var(--cool);line-height:1.6">Buckets all fleet licenses into 15/30/45/60-day expiry windows. Sends email report. Creates Linear issue if EXPIRED or ≤15d bucket is non-empty.</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--forest)">
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.78rem;color:var(--green);white-space:nowrap">/report_down_unreachable</td>
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.72rem;color:var(--cool)">/report_down_unreachable</td>
+              <td style="padding:1rem 1.5rem;font-size:0.83rem;font-weight:300;color:var(--cool);line-height:1.6">Fleet snapshot of all unreachable chassis. Creates one Linear issue per unreachable chassis with diagnostic context and remediation checklist.</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--forest)">
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.78rem;color:var(--green);white-space:nowrap">/sensor_compliance</td>
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.72rem;color:var(--cool)">/sensor_compliance [chassis-ip]</td>
+              <td style="padding:1rem 1.5rem;font-size:0.83rem;font-weight:300;color:var(--cool);line-height:1.6">Evaluates all sensor readings (temp, fan, PSU) against thresholds. Omit IP for fleet-wide scan. Creates Linear issues for violations.</td>
+            </tr>
+            <tr>
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.78rem;color:var(--green);white-space:nowrap">/mcp-server</td>
+              <td style="padding:1rem 1.5rem;font-family:var(--mono);font-size:0.72rem;color:var(--cool)">/mcp-server setup | health</td>
+              <td style="padding:1rem 1.5rem;font-size:0.83rem;font-weight:300;color:var(--cool);line-height:1.6">Manages the Docker MCP container. <code style="font-family:var(--mono);font-size:0.78em;color:var(--green);background:rgba(0,237,100,0.08);padding:0.1em 0.35em;border-radius:4px">setup</code> builds + starts + verifies. <code style="font-family:var(--mono);font-size:0.78em;color:var(--green);background:rgba(0,237,100,0.08);padding:0.1em 0.35em;border-radius:4px">health</code> checks container, HTTP, auth, chassis count.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- invocation callout -->
+      <div style="margin-top:1.5rem;background:var(--deep);border:1px solid var(--border-dk);border-radius:12px;padding:1.5rem 1.75rem 1.5rem 2rem;position:relative;overflow:hidden">
+        <div style="position:absolute;top:0;left:0;width:3px;height:100%;background:var(--green)"></div>
+        <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:0.6rem">How to invoke</div>
+        <div style="font-size:0.875rem;font-weight:300;color:var(--cool);line-height:1.8">
+          <strong style="color:var(--input);font-weight:500">Skills</strong> — speak naturally. Claude auto-routes based on intent. No slash prefix needed.<br>
+          <strong style="color:var(--input);font-weight:500">Commands</strong> — type <code style="font-family:var(--mono);font-size:0.82em;color:var(--green);background:rgba(0,237,100,0.08);padding:0.1em 0.35em;border-radius:4px">/command-name</code> in the Claude Code prompt. Tab-complete shows available commands. Optional args follow the command name separated by a space.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ ACCESS PATHS ══ -->
+<section class="section-dark">
+  <div class="wrap">
+    <span class="label-mono">// Escalation model</span>
+    <h2>Three access paths — used in order</h2>
+    <p class="section-desc">Always start with MCP. Escalate only when the upper path fails or lacks the needed endpoint. Never skip levels.</p>
+
+    <div class="path-grid">
+      <div class="path-card">
+        <span class="path-num">01 — Default</span>
+        <div class="path-title">MCP</div>
+        <div class="path-desc"><code>ixia-inventory-management-mcp</code> Docker server. 16 tools for all read and write fleet operations. Parallel chassis queries with server-side batching.</div>
+        <div class="path-when">Use for: all fleet ops, workflows, agents</div>
+      </div>
+      <div class="path-card">
+        <span class="path-num">02 — Escalate</span>
+        <div class="path-title">IxOS REST</div>
+        <div class="path-desc">Direct REST via <code>ixos_api_caller.py</code> — bundled inside the skill. Session auth, <code>x-api-key</code> header, 202 async polling. For endpoints not in MCP (e.g. <code>rgroups</code>).</div>
+        <div class="path-when">Escalate when: MCP unavailable or persistent NA</div>
+      </div>
+      <div class="path-card">
+        <span class="path-num">03 — Last resort</span>
+        <div class="path-title">SSH / IxOS CLI</div>
+        <div class="path-desc">Paramiko via <code>ixos_ssh_caller.py</code> — bundled inside the skill. <code>exec_command</code> or <code>invoke_shell</code> with chassis prompt drain. For CLI-only data.</div>
+        <div class="path-when">Escalate when: REST unavailable or action is CLI-only</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ SELF-LEARNING ══ -->
+<section class="section-light">
+  <div class="wrap">
+    <span class="label-mono" style="color:var(--dkgreen)">// Self-improving</span>
+    <h2>Skill gets better with every session</h2>
+    <p class="section-desc">Gaps found during execution are written to <code>fixes.md</code> and applied on every subsequent invocation. Structural fixes propagate permanently into <code>SKILL.md</code>.</p>
+
+    <div class="learn-grid">
+      <div class="learn-card">
+        <div class="learn-card-title">The learning loop</div>
+        <div class="learn-card-body">On every invocation, the skill reads <code>fixes.md</code> and applies all ACTIVE entries before any tool call. Gaps found during execution are written back immediately — no session loss.</div>
+        <ul class="learn-steps">
+          <li>Invoke skill → read fixes.md → apply ACTIVE fixes</li>
+          <li>Execute workflow</li>
+          <li>Gap found → append FIX-NNN (ACTIVE)</li>
+          <li>Structural fix → patch SKILL.md → mark PROPAGATED</li>
+          <li>Global behavior → patch ~/.claude/rules/</li>
+        </ul>
+      </div>
+      <div class="learn-card">
+        <div class="learn-card-title">Fix entry statuses</div>
+        <div class="learn-card-body">Each entry has a sequential ID, date, and status. The system surfaces a maintenance warning when 10+ entries accumulate — time to bake them into SKILL.md permanently.</div>
+        <ul class="learn-steps">
+          <li>ACTIVE — applied at runtime on every invocation</li>
+          <li>PROPAGATED — baked into SKILL.md permanently</li>
+          <li>RETIRED — obsolete, kept for audit trail only</li>
+          <li>10+ ACTIVE entries → maintenance warning surfaced</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ VALUE PROPOSITION ══ -->
+<section class="section-dark">
+  <div class="wrap">
+    <span class="label-mono">// Value proposition</span>
+    <h2>The web UI shows the data.<br>This tells you what the data <em>means</em>.</h2>
+    <p class="section-desc">They serve different cognitive modes. Keep both — they compose, not compete.</p>
+
+    <!-- ── Web UI vs Skill ── -->
+    <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1.25rem">Why not just the web UI?</div>
+    <div class="vp-split" style="margin-bottom:3.5rem">
+      <div class="vp-half dim-side">
+        <span class="vp-half-label dim">Web UI — data browser</span>
+        <div class="vp-half-title">You know what you want to see</div>
+        <div class="vp-row">
+          <div class="vp-item">Navigate → filter → read → you interpret</div>
+          <div class="vp-item">Handles pre-built pages the developer anticipated</div>
+          <div class="vp-item">New question = new sprint to build it</div>
+          <div class="vp-item">You reset context on every page load</div>
+          <div class="vp-item">5 page clicks to diagnose a chassis</div>
+        </div>
+      </div>
+      <div class="vp-half bright-side">
+        <span class="vp-half-label bright">MCP + Skill — domain expert</span>
+        <div class="vp-half-title">Tell me what I should care about</div>
+        <div class="vp-row">
+          <div class="vp-item">Ask → skill interprets → you decide</div>
+          <div class="vp-item">Handles any question an engineer can phrase</div>
+          <div class="vp-item">New question = ask it (seconds)</div>
+          <div class="vp-item">Skill carries context across the session</div>
+          <div class="vp-item">One sentence, threshold-aware answer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── The AI-native shift ── -->
+    <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1.25rem">The AI-native shift</div>
+    <div style="margin-bottom:1rem;font-size:0.8rem;font-weight:300;color:var(--cool);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase">Old model</div>
+    <div class="flow-row" style="margin-bottom:1.5rem">
+      <div class="flow-node"><div class="flow-node-label">Data</div><div class="flow-node-val" style="color:var(--border-dk)">chassis API</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Dashboard</div><div class="flow-node-val" style="color:var(--border-dk)">web UI</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Human interprets</div><div class="flow-node-val" style="color:var(--border-dk)">senior engineer</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Action</div><div class="flow-node-val" style="color:var(--border-dk)">20–40 min later</div></div>
+    </div>
+    <div style="margin-bottom:1rem;font-size:0.8rem;font-weight:300;color:var(--green);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase">AI-native model</div>
+    <div class="flow-row ai" style="margin-bottom:3.5rem">
+      <div class="flow-node"><div class="flow-node-label">Data</div><div class="flow-node-val">chassis API</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Skill interprets</div><div class="flow-node-val">thresholds + context</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Human decides</div><div class="flow-node-val">any engineer</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Action</div><div class="flow-node-val">&lt;1 min</div></div>
+    </div>
+
+    <!-- ── Lab Admin / QA leverage ── -->
+    <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1.25rem">Where it changes daily work — Lab Admins &amp; QA</div>
+    <div class="leverage-grid">
+      <div class="leverage-card">
+        <span class="leverage-num">01</span>
+        <div class="leverage-title">Junior engineers unblocked on day 1</div>
+        <div class="leverage-desc">New QA engineers ask "which chassis has 8 free 100G ports under 70% CPU?" and get a ranked answer — no runbook, no Slack escalation, no senior required.</div>
+      </div>
+      <div class="leverage-card">
+        <span class="leverage-num">02</span>
+        <div class="leverage-title">Investigations that cross multiple data sources</div>
+        <div class="leverage-desc">Diagnosing a chassis normally requires 5 page navigations + mental aggregation. Here: one sentence returns summary + performance + sensors + cards, interpreted and threshold-flagged.</div>
+      </div>
+      <div class="leverage-card">
+        <span class="leverage-num">03</span>
+        <div class="leverage-title">Questions not worth asking become free</div>
+        <div class="leverage-desc">License expiry across 30 chassis in the web UI is tedious enough it only happens quarterly. With the skill, weekly "anything expiring in 90 days?" costs zero engineer effort — so it actually gets asked. Procurement surprises disappear.</div>
+      </div>
+      <div class="leverage-card">
+        <span class="leverage-num">04</span>
+        <div class="leverage-title">Institutional knowledge becomes infrastructure</div>
+        <div class="leverage-desc">Today, what CPU threshold matters on an XGS12, when to escalate vs. reboot — that lives in one senior engineer's head. This skill encodes it: versioned in git, applied uniformly to every engineer, auditable.</div>
+      </div>
+      <div class="leverage-card">
+        <span class="leverage-num">05</span>
+        <div class="leverage-title">Reporting stops being a fire drill</div>
+        <div class="leverage-desc">Web UI screenshots → slides → manual formatting → stale by the meeting. Ask for a fleet summary → formatted table → Slack or email in 30 seconds. On-demand, consistent, zero prep.</div>
+      </div>
+    </div>
+
+    <!-- ── AI-native 3 reasons ── -->
+    <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1.25rem">Why this matters now — the AI-native landscape</div>
+    <div class="ai-native-grid">
+      <div class="ai-card">
+        <span class="ai-card-num">01 — Interface shift</span>
+        <div class="ai-card-title">The paradigm is moving. Be ahead of it.</div>
+        <div class="ai-card-body">Within 2–3 years, "log into a dashboard and click around" will feel the way "open a terminal and grep logs" does today — still works, but not how senior engineers operate. Teams building natural-language-first tooling now compound the advantage via <code>fixes.md</code>: real operational knowledge encoded continuously, no rewrite cycle.</div>
+      </div>
+      <div class="ai-card">
+        <span class="ai-card-num">02 — Composability</span>
+        <div class="ai-card-title">MCP is the API layer that makes AI + infrastructure composable.</div>
+        <div class="ai-card-body">The MCP server is chassis-agnostic. The skill is the domain layer on top. Swap the AI model without touching the MCP. Extend the MCP with new tools without touching the skill. Compose with other MCP servers — SDN controllers, NetBox, JIRA — without rebuilding. Architectural leverage, not a one-off script.</div>
+      </div>
+      <div class="ai-card">
+        <span class="ai-card-num">03 — The moat</span>
+        <div class="ai-card-title">Domain knowledge is the moat. Not the code.</div>
+        <div class="ai-card-body">Anyone can build a web UI wrapper. The hard part is encoding: which thresholds matter, what <code>"NA"</code> means on this chassis family, the confirmation flow before a port reboot, what a quarterly license report looks like for procurement. That's in the skill — git-versioned, improvable, shareable across teams. It gets harder to replicate over time.</div>
+      </div>
+    </div>
+
+    <!-- ── The pitch quote ── -->
+    <div class="pitch-quote">
+      <p>Today, answering "what's happening in the lab?" requires three tools, a senior engineer, and 20 minutes.</p>
+      <p>With MCP + Skill, it requires one sentence and 30 seconds — and every engineer gets the senior-engineer answer.</p>
+      <p>Same chassis. Same MCP. New leverage.</p>
+    </div>
+
+    <!-- ── Scenario compare table ── -->
+    <div style="font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1.25rem">Scenario by scenario</div>
+    <table class="compare-table" style="margin-top:0;margin-bottom:3.5rem">
+      <thead>
+        <tr><th>Scenario</th><th>Traditional</th><th>MCP + Skill</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Morning fleet check</td><td>Grafana → SSH → Slack · 10–20 min</td><td>One sentence · ~30 sec</td></tr>
+        <tr><td>Port availability for a test</td><td>Stale spreadsheet → script → grep · 15–30 min</td><td>One question · seconds</td></tr>
+        <tr><td>Quarterly license audit</td><td>Hand-maintained tracker → email · Hours</td><td>Seconds. Run weekly at zero marginal cost.</td></tr>
+        <tr><td>2 AM incident on unknown chassis</td><td>Three tools + senior on call · 20–45 min</td><td>&lt;1 min. Junior gets senior judgment.</td></tr>
+        <tr><td>New engineer onboarding</td><td>Weeks of runbook shadowing</td><td>Day-1 productive via natural language</td></tr>
+        <tr><td>New question arises</td><td>Write a new script (hours–days)</td><td>Ask it (seconds)</td></tr>
+        <tr><td>System gets smarter</td><td>Rewrite the script</td><td>fixes.md compounds automatically</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ── Metrics ── -->
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-before">20 min</div>
+        <div class="metric-after">30 sec</div>
+        <div class="metric-label">Morning fleet health check</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-before">Hours</div>
+        <div class="metric-after">Seconds</div>
+        <div class="metric-label">Quarterly license audit</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-before">45 min</div>
+        <div class="metric-after">&lt;1 min</div>
+        <div class="metric-label">Incident time-to-diagnosis</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-before">Weeks</div>
+        <div class="metric-after">Day 1</div>
+        <div class="metric-label">New engineer productive</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-before">N scripts</div>
+        <div class="metric-after">1 skill</div>
+        <div class="metric-label">Maintenance surface</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ FOOTER ══ -->
+<footer>
+  <span>ixia-inventory-management</span> · Claude Code Skill · Read-only by default · Write ops hook-gated · Self-learning via fixes.md
+</footer>
+
+</body>
+</html>
